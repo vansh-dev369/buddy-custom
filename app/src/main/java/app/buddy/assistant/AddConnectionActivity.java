@@ -42,6 +42,7 @@ public class AddConnectionActivity extends Screen implements Account.Listener, C
      */
     private static final Object[][] KEY_SECTIONS = {
             {R.string.conn_keys_many, new Object[][]{
+                    {"Hugging Face", R.string.conn_what_huggingface, ""},
                     {"OpenRouter", R.string.conn_what_openrouter, ""},
                     {"AI/ML API", R.string.conn_what_aimlapi, ""}}},
             {R.string.conn_keys_makers, new Object[][]{

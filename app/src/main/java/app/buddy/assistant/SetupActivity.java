@@ -328,6 +328,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
      */
     private void menu() {
         list.addView(largeTitle(this, getString(R.string.setup_settings_title)), full());
+        heyBuddyCard();
         fullRows("phone control", list);
         setupDone = null;
         setupSection();
@@ -338,6 +339,24 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             list.removeView(setupDone);
             list.addView(setupDone);
         }
+    }
+
+    private void heyBuddyCard() {
+        LinearLayout g = section("Buddy Custom", 68);
+        boolean on = WakeVoiceprint.isEnabled(this);
+        int samples = WakeVoiceprint.getSampleCount(this);
+        String status = (on ? "ON" : "OFF")
+                + (samples >= 3 ? " · Voice Lock Ready (" + samples + "/3)"
+                : samples > 0 ? " · Enrolling Voice (" + samples + "/3)"
+                : " · Tap to set up wake word & Hugging Face");
+        FrameLayout tile = new FrameLayout(this);
+        tile.setBackground(rounded(this, CARD2, 12));
+        tile.addView(icon(this, R.drawable.ms_mic, ACCENT_TEXT, 22),
+                new FrameLayout.LayoutParams(dp(this, 22), dp(this, 22), Gravity.CENTER));
+        tile.setLayoutParams(new LinearLayout.LayoutParams(dp(this, 40), dp(this, 40)));
+        ListRow r = linkRow(this, "Hey Buddy · Voice & Auth", status, null,
+                v -> startActivity(new Intent(this, HeyBuddyVoiceActivity.class)));
+        g.addView(lead(r, tile));
     }
 
     private void menuGroup(int heading, String... ids) {

@@ -2918,6 +2918,7 @@
     <string name="conn_keys_makers">From the company that makes the models</string>
     <string name="conn_keys_fast">Fast</string>
     <string name="conn_keys_other">Something else</string>
+    <string name="conn_what_huggingface">Open models via Hugging Face Inference Router. Paste an HF token.</string>
     <string name="conn_what_openrouter">Models from many companies on one account. Sign in, or paste a key.</string>
     <!-- The line under "AI/ML API" (a service's name, not translated) in API keys -->
     <string name="conn_what_aimlapi">Models from many companies on one account</string>

@@ -54,26 +54,26 @@ jobs:
         run: |
           mkdir -p dist
           apk=$(find app/build/outputs/apk/github/release -name '*.apk' | head -1)
-          cp "$apk" dist/buddy-custom.apk
-          ls -lh dist/buddy-custom.apk
+          cp "$apk" dist/buddy-custom-v1.1.apk
+          ls -lh dist/buddy-custom-v1.1.apk
 
       - name: Upload Actions Artifact (zip)
         uses: actions/upload-artifact@v4
         with:
-          name: buddy-custom-apk
-          path: dist/buddy-custom.apk
+          name: buddy-custom-v1.1-apk
+          path: dist/buddy-custom-v1.1.apk
 
       - name: Publish Direct APK GitHub Release (no unzip needed)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0-custom"
+          TAG="v1.1-custom"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/buddy-custom.apk --clobber
+            gh release upload "$TAG" dist/buddy-custom-v1.1.apk --clobber
           else
-            gh release create "$TAG" dist/buddy-custom.apk \
-              --title "Buddy Custom (Direct APK)" \
-              --notes "Direct APK download (no unzip needed). Includes fixed 'Hey Buddy' wake word + 0 MB Owner Voice Lock, Hugging Face Router preset (https://router.huggingface.co/v1), and Buddy's built-in Google Antigravity + OpenRouter auth."
+            gh release create "$TAG" dist/buddy-custom-v1.1.apk \
+              --title "Buddy Custom v1.1 (Direct APK)" \
+              --notes "Side-by-side install (package: app.buddy.custom, label: Buddy Custom, version: 3.1.0-custom1). Includes visible 'Hey Buddy · Voice & Auth' card at top of Settings, Hugging Face Router preset at top of API keys tab (https://router.huggingface.co/v1), 0 MB Owner Voice Lock, and Google Antigravity shortcut."
           fi
 
       - name: Remove temporary signing key
