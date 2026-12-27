@@ -39,9 +39,9 @@ final class Background {
     /** In front of a chat's id: the bubble's live picture is that chat's background screen, not a browser tab. */
     static final String KEY = ScreenLayer.HIDDEN;
     /** Where the helper listens (this phone only). */
-    static final int PORT = 8771;
+    static final int PORT = 8791;
     /** Where the helper's own output goes (the shell user's folder): read back when it doesn't start. */
-    private static final String LOG = "/data/local/tmp/buddy-helper.log";
+    private static final String LOG = "/data/local/tmp/buddy-custom-helper.log";
     private static final String SECURE = "android.permission.WRITE_SECURE_SETTINGS";
 
     /** Set up, step by step; the screen shows it. */
