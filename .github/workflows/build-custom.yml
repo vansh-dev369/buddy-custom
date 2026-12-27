@@ -1,0 +1,81 @@
+name: Build Buddy Custom APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build native libraries (proot, talloc, libandroid-shmem)
+        env:
+          NDK_VERSION: 27.2.12479018
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" >/dev/null
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION" native/build.sh
+
+      - name: Build Buddy Engine
+        run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" tools/engine_for_gradle.sh
+
+      - name: Generate signing key (so APK installs directly on Android)
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/buddy-custom.jks" \
+            -alias buddy \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass buddycustom123 -keypass buddycustom123 \
+            -dname "CN=Buddy Custom, O=Personal, C=IN"
+          echo "BUDDY_KEYSTORE=$RUNNER_TEMP/buddy-custom.jks" >> "$GITHUB_ENV"
+          echo "BUDDY_KEYSTORE_PASSWORD=buddycustom123" >> "$GITHUB_ENV"
+          echo "BUDDY_KEY_ALIAS=buddy" >> "$GITHUB_ENV"
+          echo "BUDDY_KEY_PASSWORD=buddycustom123" >> "$GITHUB_ENV"
+
+      - name: Build signed Buddy Custom APK
+        run: ./gradlew --no-daemon assembleGithubRelease --console=plain
+
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          apk=$(find app/build/outputs/apk/github/release -name '*.apk' | head -1)
+          cp "$apk" dist/buddy-custom.apk
+          ls -lh dist/buddy-custom.apk
+
+      - name: Upload Actions Artifact (zip)
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-custom-apk
+          path: dist/buddy-custom.apk
+
+      - name: Publish Direct APK GitHub Release (no unzip needed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0-custom"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/buddy-custom.apk --clobber
+          else
+            gh release create "$TAG" dist/buddy-custom.apk \
+              --title "Buddy Custom (Direct APK)" \
+              --notes "Direct APK download (no unzip needed). Includes fixed 'Hey Buddy' wake word + 0 MB Owner Voice Lock, Hugging Face Router preset (https://router.huggingface.co/v1), and Buddy's built-in Google Antigravity + OpenRouter auth."
+          fi
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/buddy-custom.jks"

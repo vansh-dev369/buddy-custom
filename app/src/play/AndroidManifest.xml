@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Buddy Code adds to app/src/main/AndroidManifest.xml (tools/editions.list, manifest-add). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Its screens, and the small one of an approval, keep other apps' windows off themselves (Screen, ScreenApprovalActivity) -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+
+    <!-- The service while a watch is added and may connect over Bluetooth (CoreService, ServiceTypes) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+
+    <queries>
+        <!-- An app that offers the phone's screen to agents, found by what its service does (McpLink) -->
+        <intent>
+            <action android:name="app.buddy.action.TOOL_SERVER" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- As in the full Buddy, and with the type for a watch. Which ones it runs as: ServiceTypes -->
+        <service android:name=".CoreService" android:exported="false" android:foregroundServiceType="specialUse|microphone|connectedDevice">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Local coding agent server for interactive runs, scheduled tasks and user approvals" />
+        </service>
+    </application>
+</manifest>
